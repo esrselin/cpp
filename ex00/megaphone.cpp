@@ -1,29 +1,29 @@
 #include <iostream>
-#include <cctype>
+#include <string>
 
 int main(int ac, char **av)
 {
     int i = 1;
-    int j = 0;
 
     if (ac == 1)
     {
         std::cout << "* LOUD AND UNBEARABLE FEEDBACK NOISE *" << std::endl;
         return (0);
     }
-
-    while (av[i])
+    
+    
+    while (i < ac)
     {
-        j = 0;
+        std::string str = av[i];
 
-        while (av[i][j])
+        int len = str.length();
+        int j = 0;
+        while (j < len)
         {
-            std::cout << static_cast<char>(
-                std::toupper(static_cast<unsigned char>(av[i][j]))
-            );
+            str[j] = std::toupper(str[j]);    
             j++;
         }
-
+        std::cout << str;
         i++;
     }
 
