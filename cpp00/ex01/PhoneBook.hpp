@@ -9,8 +9,8 @@ private:
 public:
     PhoneBook();
     ~PhoneBook();
-    void    ADD(int i);
-    void    SEARCH(int i);
+    void    add(int i);
+    void    search(int i);
 };
 
 
