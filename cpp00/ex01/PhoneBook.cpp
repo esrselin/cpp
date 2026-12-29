@@ -2,8 +2,6 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
-#include <cstdlib>
-
 
 PhoneBook::PhoneBook()
 {
@@ -29,20 +27,42 @@ int	is_phone_number(std::string str)
 	}
 	return (1);
 }
+int is_valid_content(std::string str)
+{
+    size_t i = 0;
+    int valid = 0;
+
+    while (i < str.length())
+    {
+        unsigned char c = str[i];
+
+        if (c < 32 || c == 127)
+            return (0);
+
+        if (c != ' ')
+            valid = 1;
+
+        i++;
+    }
+    return (valid);
+}
 std::string get_content(std::string prompt)
 {
     std::string input;
 
-    while (input.empty())
+    while (std::cin)
     {
         std::cout << prompt;
+
         if (!std::getline(std::cin, input))
-		{
-            std::cout << "EOF Detected" << std::endl;
-			std::exit (1);
-		}
+            return ("");
+
+        if (is_valid_content(input))
+            return (input);
+
+        std::cout << "Invalid input" << std::endl;
     }
-    return (input);
+    return ("");
 }
 void PhoneBook::add(int i)
 {
@@ -57,6 +77,9 @@ void PhoneBook::add(int i)
 
     std::string nickname = get_content("Enter your nickname: ");
     std::string secret = get_content("Enter your darkest secret: ");
+
+	if (!std::cin)
+    return;
 
     this->contact[i].set_firstName(firstName);
     this->contact[i].set_lastName(lastName);
@@ -82,58 +105,74 @@ void	print_detail(Contact contact)
 }
 void PhoneBook::search(int i)
 {
-	int	index;
-	int	count;
+    int index;
+    int count;
+    std::string str;
+    std::string temp;
 
-	std::string str;
-	std::string temp;
+    index = 1;
+    count = i;
 
-	index = 1;
-	count = i;
-	if (count > 8)
-		count = 8;
+    if (count > 8)
+        count = 8;
 
-	std::cout << "---------------------------------------------\n";
-	std::cout << "|" << std::setw(10) << "index"
-          << "|" << std::setw(10) << "first name"
-          << "|" << std::setw(10) << "last name"
-          << "|" << std::setw(10) << "nickname"
-          << "|" << std::endl;
-	std::cout << "---------------------------------------------\n";
-	
-	while (index <= count)
+    if (count == 0)
+    {
+        std::cout << "PhoneBook is empty." << std::endl;
+        return;
+    }
 
-	{
-		std::cout << "|         " << index;
-		str = this->contact[index - 1].get_firstName();
-		print(str);
-		str = this->contact[index - 1].get_lastName();
-		print(str);
-		str = this->contact[index - 1].get_nickname();
-		print(str);
-		std::cout << "|\n";
-		index++;
-		std::cout << "---------------------------------------------\n";
-	}
-	while (1)
-	{
-		std::cout << "Enter an index number (1 - 8, 0 for quit): ";
-		if (!std::getline(std::cin, temp))
-		{
-            std::cout << "EOF Detected" << std::endl;
-			std::exit (1);
-		}
-		if (temp.length() != 1 || !is_phone_number(temp))
-		{
-			std::cout << "Invalid input\n";
-			continue ;
-		}
-		index = temp[0] - '0';
-		if (index == 0)
-			return ;
-		else if (index > count || index < 0)
-			std::cout << "Invalid input\n";
-		else
-			print_detail(this->contact[index - 1]);
-	}
+    std::cout << "---------------------------------------------\n";
+    std::cout << "|" << std::setw(10) << "index"
+              << "|" << std::setw(10) << "first name"
+              << "|" << std::setw(10) << "last name"
+              << "|" << std::setw(10) << "nickname"
+              << "|" << std::endl;
+    std::cout << "---------------------------------------------\n";
+
+    while (index <= count)
+    {
+        std::cout << "|" << std::setw(10) << index;
+
+        str = this->contact[index - 1].get_firstName();
+        print(str);
+
+        str = this->contact[index - 1].get_lastName();
+        print(str);
+
+        str = this->contact[index - 1].get_nickname();
+        print(str);
+
+        std::cout << "|\n";
+        std::cout << "---------------------------------------------\n";
+
+        index++;
+    }
+
+    while (1)
+    {
+        std::cout << "Enter an index number (1 - "
+                  << count << ", 0 for quit): ";
+
+        if (!std::getline(std::cin, temp))
+            return;
+
+        if (temp.length() != 1 || !is_phone_number(temp))
+        {
+            std::cout << "Invalid input\n";
+            continue;
+        }
+
+        index = temp[0] - '0';
+
+        if (index == 0)
+            return;
+        else if (index > count)
+            std::cout << "Invalid input\n";
+        else
+        {
+            print_detail(this->contact[index - 1]);
+            return;
+        }
+    }
 }
